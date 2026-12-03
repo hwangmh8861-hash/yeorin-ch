@@ -32,15 +32,6 @@ function inject(){
   if(document.getElementById('yeorin-monthly-thanks-style'))return;
   const s=document.createElement('style');s.id='yeorin-monthly-thanks-style';
   s.textContent=`
-.mt-entry{display:flex;align-items:center;gap:13px;width:100%;margin:2px 0 4px;padding:14px 15px;border:1px solid #EEE3C9;border-radius:18px;background:linear-gradient(135deg,#FFFBF1,#FFF6E2);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
-.mt-entry:active{transform:scale(.99)}
-.mt-entry-ico{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 2px 8px rgba(199,154,60,.15)}
-.mt-entry-main{flex:1;min-width:0}
-.mt-entry-t{font-size:14.5px;font-weight:850;letter-spacing:-.2px}
-.mt-entry-s{font-size:11.5px;color:#8C7A52;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-dday{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#fff;background:var(--gold);border-radius:999px;padding:5px 10px}
-.mt-dday.today{background:var(--brand)}
-.mt-dday.past{background:#B9B2A0}
 body.mt-open{overflow:hidden}
 body.mt-open .toast{z-index:2400!important}
 .mt-layer{position:fixed;inset:0;z-index:1260;background:#F6F7F5;display:flex;justify-content:center;animation:mtIn .2s ease-out}
@@ -51,11 +42,6 @@ body.mt-open .toast{z-index:2400!important}
 .mt-back{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
 .mt-bar h2{flex:1;margin:0;font-size:16.5px;font-weight:850;letter-spacing:-.3px;color:var(--ink)}
 .mt-body{padding:6px 16px 0}
-.mt-hero{border-radius:22px;padding:20px 18px 18px;background:linear-gradient(150deg,#FFF9EB,#FDF0D2);border:1px solid #F1E4C4;margin-bottom:20px}
-.mt-hero small{display:block;font-size:11.5px;font-weight:800;color:#A08550;margin-bottom:6px}
-.mt-hero h3{margin:0;font-size:21px;font-weight:900;letter-spacing:-.5px;color:#2B2617}
-.mt-hero-date{margin-top:6px;font-size:13px;font-weight:750;color:#6F6243;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mt-hero-who{margin-top:14px;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;color:#7B6D4C;min-height:30px}
 .mt-stack{display:flex}
 .mt-stack .mt-av{margin-left:-8px;border:2px solid #FFF7E4}
 .mt-stack .mt-av:first-child{margin-left:0}
@@ -66,15 +52,7 @@ body.mt-open .toast{z-index:2400!important}
 .mt-cta{display:block;width:100%;margin-top:16px;border:0;border-radius:15px;background:var(--brand);color:#fff;padding:15px;font-size:14.5px;font-weight:850;font-family:inherit;box-shadow:0 6px 16px rgba(47,107,71,.22)}
 .mt-cta.ghost{background:#fff;color:var(--brand);box-shadow:none;border:1px solid #DCE8DF;margin-top:8px}
 .mt-sec{font-size:12.5px;font-weight:850;color:#6B776F;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
-.mt-months{background:#fff;border-radius:18px;border:1px solid #EDF0EC;overflow:hidden}
-.mt-month{display:flex;align-items:center;gap:12px;width:100%;padding:15px 15px;border:0;border-top:1px solid #F1F3F0;background:#fff;text-align:left;font-family:inherit}
-.mt-month:first-child{border-top:0}
-.mt-month-main{flex:1;min-width:0}
-.mt-month-t{font-size:14.5px;font-weight:850;color:var(--ink)}
-.mt-month-s{font-size:11.5px;font-weight:700;color:var(--ink3);margin-top:2px}
-.mt-chev{color:#B8C0BA;font-size:20px}
 .mt-empty{padding:34px 18px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.6}
-.mt-filter{display:flex;gap:7px;margin:0 0 14px}
 .mt-chip{border:1px solid #E4E9E5;border-radius:999px;background:#fff;color:#4F5D54;padding:8px 14px;font-size:12.5px;font-weight:800;font-family:inherit;white-space:nowrap}
 .mt-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .mt-chip .n{opacity:.7;margin-left:3px}
@@ -304,33 +282,8 @@ function curKey(){const t=today();return mkey(t.getFullYear(),t.getMonth())}
 function authorsOf(list){const seen=new Map();list.forEach(p=>{if(!seen.has(p.authorId))seen.set(p.authorId,p.author||{id:p.authorId})});return[...seen.values()]}
 function countType(list){let th=0,pr=0;list.forEach(p=>{if((p.postType||'prayer')==='thanks')th++;else pr++});return{th,pr}}
 function stack(list,max){return '<span class="mt-stack">'+list.slice(0,max||5).map(u=>userAv(u)).join('')+'</span>'}
-function ddayInfo(){
-  const t=today(),meet=lastSaturday(t.getFullYear(),t.getMonth()),diff=Math.round((meet-t)/86400000);
-  if(diff>0)return{meet,cls:'',text:'D-'+diff};
-  if(diff===0)return{meet,cls:'today',text:'오늘'};
-  return{meet,cls:'past',text:'지남'};
-}
 
-/* ---------- 피드 상단 카드 + 피드 본문 서식 ---------- */
-function entryHtml(){
-  const t=today(),dd=ddayInfo(),list=(byMonth(data.posts).get(curKey())||[]),n=authorsOf(list).length;
-  const sub=dayLabel(dd.meet)+(data.at?(n?' · '+n+'명 참여':' · 아직 올린 사람이 없어요'):'');
-  return '<button type="button" class="mt-entry" id="mtEntry" onclick="openMonthlyThanks()">'
-    +'<span class="mt-entry-ico">🙏</span>'
-    +'<span class="mt-entry-main"><div class="mt-entry-t">'+(t.getMonth()+1)+'월 감사·기도 나눔</div><div class="mt-entry-s">'+esc(sub)+'</div></span>'
-    +'<span class="mt-dday '+dd.cls+'">'+dd.text+'</span></button>';
-}
-function paintEntry(){
-  const head=document.querySelector('#nanum-social-root .ys-head');if(!head)return;
-  if(!data.at&&!data.loading&&!data.failed&&me()&&window.YeorinNative&&YeorinNative.session)loadAll(false).then(schedule).catch(()=>{data.failed=true});
-  let el=document.getElementById('mtEntry');
-  const html=entryHtml();
-  if(el&&el.parentNode===head){if(el.outerHTML!==html)el.outerHTML=html;return}
-  if(el)el.remove();
-  const strip=head.querySelector('.ys-stories');
-  const holder=document.createElement('div');holder.innerHTML=html;
-  if(strip&&strip.nextSibling)head.insertBefore(holder.firstChild,strip.nextSibling);else head.appendChild(holder.firstChild);
-}
+/* ---------- 피드 본문 서식 ---------- */
 function paintFeed(){
   document.querySelectorAll('#nanum-social-root article.ys-post[id^="social-prayer-"]').forEach(a=>{
     if(a.dataset.mt==='1')return;
@@ -347,7 +300,7 @@ function paintFeed(){
   });
 }
 let raf=0;
-function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{paintEntry();paintFeed()}catch(e){console.warn('[monthly thanks paint]',e)}})}
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{paintFeed()}catch(e){console.warn('[monthly thanks paint]',e)}})}
 let mo=null;
 function watchRoot(){
   const r=document.getElementById('nanum-social-root');
@@ -371,109 +324,7 @@ function closeLayer(id){
 }
 function bar(title,back){return '<div class="mt-bar"><button type="button" class="mt-back" aria-label="뒤로" onclick="'+back+'">‹</button><h2>'+esc(title)+'</h2></div>'}
 
-/* ---------- 월례 허브 ---------- */
-let view={month:null,filter:'all',openCmt:{}};
-window.openMonthlyThanks=async function(month){
-  inject();
-  view.month=month||null;view.filter='all';
-  renderPage();
-  try{await loadAll(false)}catch(e){console.error('[monthly thanks]',e);toast('감사 나눔을 불러오지 못했어요','error')}
-  renderPage();schedule();
-};
-window.closeMonthlyThanks=function(){closeLayer('mtPage');view.month=null};
-window.mtBack=function(){if(view.month){view.month=null;renderPage();scrollTop('mtPage')}else window.closeMonthlyThanks()};
-window.mtOpenMonth=function(k){view.month=k;view.filter='all';view.openCmt={};renderPage();scrollTop('mtPage')};
-window.mtFilter=function(f){view.filter=f;renderPage()};
-function scrollTop(id){const f=document.querySelector('#'+id+' .mt-frame');if(f)f.scrollTop=0}
-
-function renderPage(){
-  const frame=layer('mtPage');
-  const months=byMonth(data.posts);
-  if(view.month){frame.innerHTML=bar(monthInfo(view.month).label+' 감사·기도 나눔','mtBack()')+'<div class="mt-body">'+monthDetail(view.month,months)+'</div>';return}
-  frame.innerHTML=bar('감사·기도 나눔','mtBack()')+'<div class="mt-body">'+hub(months)+'</div>';
-}
-function hub(months){
-  const t=today(),dd=ddayInfo(),k=curKey(),list=months.get(k)||[],people=authorsOf(list),mine=list.filter(p=>String(p.authorId)===me());
-  const loading=!data.at;
-  let h='<div class="mt-hero"><small>매달 마지막 토요일, 한 달의 감사를 나눠요</small>'
-    +'<h3>'+(t.getMonth()+1)+'월 감사·기도 나눔</h3>'
-    +'<div class="mt-hero-date">'+esc(dayLabel(dd.meet))+' <span class="mt-dday '+dd.cls+'">'+dd.text+'</span></div>'
-    +'<div class="mt-hero-who">'+(loading?'불러오는 중…':people.length?stack(people,6)+'<span>'+people.length+'명이 올렸어요</span>':'<span>아직 아무도 올리지 않았어요</span>')+'</div>'
-    +'<button type="button" class="mt-cta" onclick="openThanksCompose()">'+(mine.length?'하나 더 올리기':'내 감사·기도 올리기')+'</button>'
-    +(list.length?'<button type="button" class="mt-cta ghost" onclick="mtOpenMonth(\''+k+'\')">이번 달 나눔 보기</button>':'')
-    +'</div>';
-  const past=[...months.keys()].filter(x=>x!==k).sort().reverse();
-  h+='<div class="mt-sec"><span>지난 나눔</span></div>';
-  if(loading)h+='<div class="mt-months"><div class="mt-empty">불러오는 중…</div></div>';
-  else if(!past.length)h+='<div class="mt-months"><div class="mt-empty">아직 지난 나눔이 없어요</div></div>';
-  else{
-    h+='<div class="mt-months">'+past.map(x=>{
-      const l=months.get(x),c=countType(l),info=monthInfo(x),last=l.map(p=>parseISO(p.date)).sort((a,b)=>b-a)[0];
-      const bits=[c.th?'감사 '+c.th:'',c.pr?'기도 '+c.pr:''].filter(Boolean).join(' · ');
-      return '<button type="button" class="mt-month" onclick="mtOpenMonth(\''+x+'\')">'
-        +'<span class="mt-month-main"><div class="mt-month-t">'+(info.y!==t.getFullYear()?info.y+'년 ':'')+info.label+' 감사 나눔</div>'
-        +'<div class="mt-month-s">'+esc(shortDay(last||info.meet)+' · '+bits)+'</div></span>'
-        +stack(authorsOf(l),4)+'<span class="mt-chev">›</span></button>';
-    }).join('')+'</div>';
-  }
-  return h;
-}
-function monthDetail(k,months){
-  const list=(months.get(k)||[]).slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
-  const c=countType(list),people=authorsOf(list);
-  const shown=list.filter(p=>view.filter==='all'||(view.filter==='thanks'?(p.postType==='thanks'):(p.postType!=='thanks')));
-  let h='<div class="mt-sec" style="margin-top:6px"><span>'+people.length+'명 참여</span>'+stack(people,6)+'</div>';
-  h+='<div class="mt-filter">'
-    +'<button type="button" class="mt-chip'+(view.filter==='all'?' on':'')+'" onclick="mtFilter(\'all\')">전체<span class="n">'+list.length+'</span></button>'
-    +'<button type="button" class="mt-chip'+(view.filter==='thanks'?' on':'')+'" onclick="mtFilter(\'thanks\')">감사<span class="n">'+c.th+'</span></button>'
-    +'<button type="button" class="mt-chip'+(view.filter==='prayer'?' on':'')+'" onclick="mtFilter(\'prayer\')">기도<span class="n">'+c.pr+'</span></button></div>';
-  if(!shown.length)h+='<div class="mt-card"><div class="mt-empty">이 달에 올라온 글이 없어요</div></div>';
-  const groups=new Map();shown.forEach(p=>{if(!groups.has(p.authorId))groups.set(p.authorId,[]);groups.get(p.authorId).push(p)});
-  groups.forEach((posts,aid)=>{
-    const a=posts[0].author||{id:aid};
-    const dates=[...new Set(posts.map(p=>{const d=parseISO(p.date);return d?shortDay(d):''}))].filter(Boolean).join(', ');
-    h+='<div class="mt-card"><div class="mt-card-head">'+userAv(a,'lg')+'<div><div class="mt-card-name">'+esc(a.name||'')+'</div><div class="mt-card-date">'+esc(dates)+'</div></div></div>'
-      +posts.map(postBlock).join('')+'</div>';
-  });
-  const keys=[...months.keys()].sort(),i=keys.indexOf(k);
-  if(i>0)h+='<button type="button" class="mt-prev" onclick="mtOpenMonth(\''+keys[i-1]+'\')">‹ '+monthInfo(keys[i-1]).label+' 나눔 보기</button>';
-  return h;
-}
-function postBlock(p){
-  const th=p.postType==='thanks',cat=p.prayerType==='기타'?(p.customType||'기타'):p.prayerType;
-  const r=p.reactions||{},n=Object.values(r).reduce((a,x)=>a+(Array.isArray(x)?x.length:0),0),liked=Object.values(r).some(x=>Array.isArray(x)&&x.includes(me()));
-  const cm=p.comments||[],open=!!view.openCmt[p.id];
-  return '<div class="mt-post" id="mtp-'+esc(p.id)+'"><div class="mt-pills"><span class="mt-pill'+(th?'':' pr')+'">'+(th?'감사':'기도')+'</span>'
-    +(!th&&cat&&cat!=='감사'?'<span class="mt-pill cat">'+esc(cat)+'</span>':'')
-    +(String(p.authorId)===me()?'<button type="button" class="mt-edit" onclick="openThanksCompose(\''+esc(p.id)+'\')">수정</button>':'')+'</div>'
-    +(formatHtml(p.situation,p.postType)||plainHtml(p.situation))
-    +'<div class="mt-acts"><button type="button" class="mt-act" onclick="mtReact(\''+esc(p.id)+'\')">'+(liked?'❤️':'♡')+' '+n+'</button>'
-    +'<button type="button" class="mt-act" onclick="mtToggleCmt(\''+esc(p.id)+'\')">댓글 '+cm.length+'</button></div>'
-    +(open?'<div class="mt-cmts">'+cm.map(c=>'<div class="mt-cmt"><b>'+esc(c.author&&c.author.name||'')+'</b>'+esc(c.text)+'</div>').join('')
-      +'<div class="mt-cbox"><input id="mtc-'+esc(p.id)+'" placeholder="댓글 남기기" maxlength="500"><button type="button" onclick="mtComment(\''+esc(p.id)+'\')">등록</button></div></div>':'')
-    +'</div>';
-}
 function findPost(id){return data.posts.find(x=>String(x.id)===String(id))}
-window.mtToggleCmt=function(id){view.openCmt[id]=!view.openCmt[id];renderPage();if(view.openCmt[id])setTimeout(()=>document.getElementById('mtc-'+id)?.focus(),30)};
-window.mtReact=async function(id){
-  const p=findPost(id);if(!p)return;
-  try{
-    await gas('toggleReaction','prayer',id,'heart',me());
-    const r=p.reactions||(p.reactions={}),arr=Array.isArray(r.heart)?r.heart:(r.heart=[]),i=arr.indexOf(me());
-    if(i>=0)arr.splice(i,1);else arr.push(me());
-    renderPage();
-  }catch(e){console.error(e);toast('공감 저장 실패','error')}
-};
-window.mtComment=async function(id){
-  const input=document.getElementById('mtc-'+id),text=input&&input.value.trim();if(!text)return;
-  input.disabled=true;
-  try{
-    await gas('addComment','prayer',id,me(),text);
-    const p=findPost(id);
-    if(p){(p.comments||(p.comments=[])).push({id:'local_'+Date.now(),authorId:me(),author:{id:me(),name:myName()},text,date:iso(new Date()),createdAt:new Date().toISOString()})}
-    renderPage();
-  }catch(e){console.error(e);toast('댓글 저장 실패','error');input.disabled=false}
-};
 
 /* ---------- 올리기 / 수정 ---------- */
 let cmp=null;
@@ -617,7 +468,6 @@ window.mtSubmit=async function(){
     try{if(window.YeorinNative&&YeorinNative.clearCaches)YeorinNative.clearCaches()}catch(e){}
     try{if(typeof window.refreshSocialFeed==='function')window.refreshSocialFeed()}catch(e){}
     await loadAll(true).catch(()=>{});
-    if(document.getElementById('mtPage')){if(!wasEdit)view.month=curKey();renderPage()}
     schedule();
   }catch(e){
     console.error('[monthly thanks save]',e);
@@ -646,7 +496,6 @@ window.addEventListener('popstate',function(e){
   if(bounce){bounce=false;e.stopImmediatePropagation();return}
   if(document.querySelector('#ysStoryView,#ysUpload,#ysWrite,#ysEdit,#ysFilter,#ynUnifiedFilter'))return;
   if(document.getElementById('mtCompose'))window.closeThanksCompose();
-  else if(document.getElementById('mtPage'))window.mtBack();
   else return;
   e.stopImmediatePropagation();
   bounce=true;
