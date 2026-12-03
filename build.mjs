@@ -11,7 +11,7 @@ async function copyDir(src,dst){
     if(['.git','dist','node_modules'].includes(name))continue;
     const from=join(src,name),to=join(dst,name),info=await stat(from);
     if(info.isDirectory())await copyDir(from,to);
-    else if(!['index.html','build.mjs','package.json','vercel.json','ui-patch.mjs','date-speed-patch.mjs','supabase-native.js','gas-zero-patch.js','community.js','community-image-fix.js','community-editor-fix.js','app-ux-fix.js','pwa-update.js','exit-hint-timeout.js','nanum-time-fix.js','notification-push.js','push-ios-story-fix.js','nanum-v2.js','bible-provider.js','bible-reader.js','bible-back-fix.js','bible-progress-sync-fix.js','bible-reader-link-fix.js','nanum-v2-compose-fix.js','nanum-range-patch.js','nanum-range-open-ended-fix.js','addressbook-fix.js','avatar.js','profile-edit-cleanup.js','social-feed.js','nanum-compose-isolation-fix.js','story-picker-ui.js','nanum-ui-refresh.js','filter-control-polish.js','challenge-reminder-ui.js','challenge-push-nav.js','monthly-thanks.js'].includes(name))await copyFile(from,to);
+    else if(!['index.html','build.mjs','package.json','vercel.json','ui-patch.mjs','date-speed-patch.mjs','supabase-native.js','gas-zero-patch.js','community.js','community-image-fix.js','community-editor-fix.js','app-ux-fix.js','pwa-update.js','exit-hint-timeout.js','nanum-time-fix.js','notification-push.js','push-ios-story-fix.js','nanum-v2.js','bible-provider.js','bible-reader.js','bible-back-fix.js','bible-progress-sync-fix.js','bible-reader-link-fix.js','nanum-v2-compose-fix.js','nanum-range-patch.js','nanum-range-open-ended-fix.js','addressbook-fix.js','avatar.js','profile-edit-cleanup.js','social-feed.js','nanum-compose-isolation-fix.js','story-picker-ui.js','nanum-ui-refresh.js','filter-control-polish.js','challenge-reminder-ui.js','challenge-push-nav.js','monthly-thanks.js','redesign-v3.js'].includes(name))await copyFile(from,to);
   }
 }
 await copyDir(root,dist);
@@ -27,15 +27,15 @@ if(html.includes('function gas(fn,...a){'))throw new Error('Legacy gas() transpo
 // 설치형 PWA의 최상단 상태바를 hero와 자연스럽게 이어지게 합니다.
 html=html.replace(
   /<meta name="apple-mobile-web-app-status-bar-style" content="[^"]*">/,
-  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+  '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
 );
 html=html.replace(
   /<meta name="theme-color" content="[^"]*">/,
-  '<meta name="theme-color" content="#2F6B47">'
+  '<meta name="theme-color" content="#F6F4EE">'
 );
 
 const yeorinUiPatch=`<style id="yeorin-ui-hotfix">
-html{background:#2F6B47!important;}
+html{background:#F6F4EE!important;}
 .hero{padding-top:calc(12px + env(safe-area-inset-top))!important;}
 [id^="yeorin"] [style*="border-left"]{border-left:none!important;}
 #yeorinQT .yeorin-img-lg,#yeorinBible .yeorin-img-lg{height:120px!important;width:auto!important;max-width:none!important;object-fit:contain!important;margin-right:14px!important;}
@@ -78,9 +78,10 @@ const filterControlPolish=await readFile(join(root,'filter-control-polish.js'),'
 const challengeReminder=await readFile(join(root,'challenge-reminder-ui.js'),'utf8');
 const challengePushNav=await readFile(join(root,'challenge-push-nav.js'),'utf8');
 const monthlyThanks=await readFile(join(root,'monthly-thanks.js'),'utf8');
+const redesignV3=await readFile(join(root,'redesign-v3.js'),'utf8');
 
 const inline=[native,gasZero,community].map(code=>code.replace(/<\/script/gi,'<\\/script')).join('\n\n')
-  +'\n\n'+[communityEditor,bibleBack,appUx,pwaUpdate,addressbookFix,exitHint,bibleProvider,bibleReader,bibleProgressSync,bibleReaderLinkFix,nanumV2,nanumV2ComposeFix,nanumRangePatch,nanumRangeOpenEndedFix,nanumTime,avatar,profileEditCleanup,socialFeed,nanumComposeIsolation,storyPicker,nanumUiRefresh,filterControlPolish,challengeReminder,push,pushIosStoryFix,challengePushNav,monthlyThanks].map(code=>code.replace(/<\/script/gi,'<\\/script')).join('\n\n');
+  +'\n\n'+[communityEditor,bibleBack,appUx,pwaUpdate,addressbookFix,exitHint,bibleProvider,bibleReader,bibleProgressSync,bibleReaderLinkFix,nanumV2,nanumV2ComposeFix,nanumRangePatch,nanumRangeOpenEndedFix,nanumTime,avatar,profileEditCleanup,socialFeed,nanumComposeIsolation,storyPicker,nanumUiRefresh,filterControlPolish,challengeReminder,push,pushIosStoryFix,challengePushNav,monthlyThanks,redesignV3].map(code=>code.replace(/<\/script/gi,'<\\/script')).join('\n\n');
 const tag='<script>\n'+inline+'\n</script>';
 const at=html.lastIndexOf('</body>');
 if(at<0)throw new Error('index.html body close tag not found');
