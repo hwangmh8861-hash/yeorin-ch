@@ -136,7 +136,7 @@ body.mt-open .toast{z-index:2400!important}
 .mt-picker-hint{font-size:11.5px;color:var(--ink3);margin-top:9px;line-height:1.5}
 .mt-block{border:1px solid #EDF0EC;border-radius:18px;padding:13px 13px 10px;margin-bottom:12px;background:#fff}
 .mt-block-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;font-weight:850}
-.mt-block-h span{flex:1}
+.mt-block-h .nm{flex:1}
 .mt-block-h button{border:0;background:none;color:var(--ink3);font-size:12px;font-weight:800;font-family:inherit}
 .mt-item{display:flex;gap:6px;align-items:flex-start;margin-bottom:7px}
 .mt-item:before{content:'';flex:0 0 6px;height:6px;border-radius:50%;background:var(--gold);margin-top:17px}
@@ -174,10 +174,13 @@ function personAv(name,cls){
 function userAv(u,cls){return '<span class="mt-av '+(cls||'')+'">'+face(u)+'</span>'}
 
 /* ---------- 텍스트 파서 / 직렬화 ---------- */
-const BULLET=/^[\*\-•·▪◦●○✓✔︎]+\s*/;
+const BULLET=/^(?:[\*\-•·▪◦●○✓✔︎]+|\d{1,2}[.,)]|\(\d{1,2}\))\s*/;
+const BRACKET=/^[\[【<〈(（]\s*([가-힣A-Za-z]{1,8})\s*[\]】>〉)）]\s*$/;
+const SENT_END=/(다|요|니다|[.!?~…]|\p{Extended_Pictographic})\s*$/u;
+const stripLead=s=>String(s).replace(/^[^\p{L}\p{N}\[【<〈(（]+/u,'');
 const INLINE_RE=/^([가-힣A-Za-z]{1,8})\s*[:：]\s*(.+)$/;
 const NOT_NAMES=['감사','기도','기도제목','감사제목','제목','참고','추신','결론','요약','적용','말씀','묵상','오늘','이번주','이번달'];
-function inlineName(s){const m=String(s).match(INLINE_RE);return m&&NOT_NAMES.indexOf(m[1])<0?m:null}
+function inlineName(s){const m=stripLead(s).match(INLINE_RE);return m&&NOT_NAMES.indexOf(m[1])<0?m:null}
 function headerLike(line){
   const l=line.trim();
   return l.length>0&&l.length<=10&&!/[.!?~,…:：()]/.test(l)&&/^[가-힣A-Za-z\s]+$/.test(l);
@@ -201,7 +204,15 @@ function parseBody(text){
     }
     const im=inlineName(l);
     if(im&&im[1].length<=5&&!/\s/.test(im[1])){bullets++;cur={type:'person',name:im[1],items:[im[2].trim()]};out.push(cur);blank=false;continue}
-    if(headerLike(l)&&BULLET.test(nextNonBlank(i))){cur={type:'person',name:l,items:[]};out.push(cur);blank=false;continue}
+    const bm=stripLead(l).match(BRACKET);
+    if(bm&&NOT_NAMES.indexOf(bm[1])<0){bullets++;cur={type:'person',name:bm[1],items:[],head:true};out.push(cur);blank=false;continue}
+    if(headerLike(l)&&BULLET.test(nextNonBlank(i))){cur={type:'person',name:l,items:[],head:true};out.push(cur);blank=false;continue}
+    if(cur&&cur.type==='person'&&cur.name&&(cur.head||!blank)){
+      const last=cur.items.length?cur.items[cur.items.length-1]:'';
+      if(!cur.items.length||blank||SENT_END.test(last))cur.items.push(l);
+      else cur.items[cur.items.length-1]+='\n'+l;
+      blank=false;continue;
+    }
     if(cur&&cur.type==='person'&&cur.items.length&&!blank){cur.items[cur.items.length-1]+='\n'+l;continue}
     cur={type:'p',text:l};out.push(cur);
     if(!blank&&out.length>1&&out[out.length-2].type==='p'){out.pop();out[out.length-1].text+='\n'+l;cur=out[out.length-1]}
@@ -515,21 +526,19 @@ function renderCompose(){
   // 사람 선택
   const selected=cmp.people.map(p=>p.name);
   h+='<div class="mt-label">누구의 '+(pr?'기도제목':'감사')+'인가요?<small>가족 몫도 함께 올릴 수 있어요</small></div><div class="mt-people">';
-  const chips=[myName()].concat(recentNames().filter(n=>n!==myName()));
+  const mine=myName(),isSelf=n=>n===mine||(n.length>=2&&mine.endsWith(n));
+  const fromLast=[];(lastMine()||{posts:[]}).posts.forEach(p=>(parseBody(p.situation)||[]).forEach(b=>{if(b.type==='person'&&b.name&&!isSelf(b.name)&&fromLast.indexOf(b.name)<0)fromLast.push(b.name)}));
+  const chips=[mine];recentNames().concat(fromLast).forEach(n=>{if(n&&!isSelf(n)&&chips.indexOf(n)<0)chips.push(n)});
   cmp.people.forEach(p=>{if(chips.indexOf(p.name)<0)chips.push(p.name)});
   chips.forEach(n=>{const on=selected.indexOf(n)>=0;h+='<button type="button" class="mt-pchip'+(on?' on':'')+'" data-person="'+esc(n)+'" onclick="mtTogglePerson(this.dataset.person)">'+personAv(n)+esc(n===myName()?n+' (나)':n)+'</button>'});
   h+='<button type="button" class="mt-pchip add" onclick="mtPicker()">＋ 사람 추가</button></div>';
   if(cmp.picker){
-    const q=cmp.q.trim(),list=users().filter(u=>u.name&&u.name!==myName()&&selected.indexOf(u.name)<0&&(!q||String(u.name).indexOf(q)>=0)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
-    h+='<div class="mt-picker"><input id="mtPickQ" placeholder="교인 검색 또는 이름 직접 입력" value="'+esc(cmp.q)+'" oninput="mtPickQ(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();mtAddName(this.value)}">'
-      +'<div class="mt-picker-list">'
-      +(q&&!list.some(u=>u.name===q)?'<button type="button" class="mt-pchip add" data-person="'+esc(q)+'" onclick="mtAddName(this.dataset.person)">＋ "'+esc(q)+'" 추가</button>':'')
-      +list.slice(0,40).map(u=>'<button type="button" class="mt-pchip" data-person="'+esc(u.name)+'" onclick="mtAddName(this.dataset.person)">'+userAv(u)+esc(u.name)+'</button>').join('')
-      +'</div><div class="mt-picker-hint">앱에 없는 가족(자녀 등)은 이름을 입력하고 추가하세요. 다음부터는 위에 바로 보여요.</div></div>';
+    h+='<div class="mt-picker"><input id="mtPickQ" placeholder="교인 검색 또는 이름 직접 입력" value="'+esc(cmp.q)+'" oninput="mtPickQ(this.value)" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();mtAddName(this.value)}">'
+      +'<div class="mt-picker-list" id="mtPickList">'+pickerList()+'</div><div class="mt-picker-hint">앱에 없는 가족(자녀 등)은 이름을 입력하고 추가하세요. 다음부터는 위에 바로 보여요.</div></div>';
   }
   // 사람별 항목
   cmp.people.forEach((p,pi)=>{
-    h+='<div class="mt-block"><div class="mt-block-h">'+personAv(p.name)+'<span>'+esc(p.name||'나')+'</span>'+(cmp.people.length>1?'<button type="button" onclick="mtRemovePerson('+pi+')">빼기</button>':'')+'</div>';
+    h+='<div class="mt-block"><div class="mt-block-h">'+personAv(p.name)+'<span class="nm">'+esc(p.name||'나')+'</span>'+(cmp.people.length>1?'<button type="button" onclick="mtRemovePerson('+pi+')">빼기</button>':'')+'</div>';
     p.items.forEach((it,ii)=>{
       h+='<div class="mt-item'+(pr?' pr':'')+'"><textarea id="mti-'+pi+'-'+ii+'" rows="1" placeholder="'+(pr?'기도제목을 적어주세요':'감사한 일을 적어주세요')+'" oninput="mtItem('+pi+','+ii+',this)">'+esc(it)+'</textarea>'
         +(p.items.length>1?'<button type="button" class="x" aria-label="항목 삭제" onclick="mtRemoveItem('+pi+','+ii+')">×</button>':'')+'</div>';
@@ -561,7 +570,14 @@ window.mtTogglePerson=function(name){
   saveDraft();renderCompose();
 };
 window.mtPicker=()=>{cmp.picker=!cmp.picker;cmp.q='';renderCompose();if(cmp.picker)setTimeout(()=>document.getElementById('mtPickQ')?.focus(),30)};
-window.mtPickQ=v=>{cmp.q=v;renderCompose()};
+function pickerList(){
+  const selected=cmp.people.map(p=>p.name),q=cmp.q.trim();
+  const list=users().filter(u=>u.name&&u.name!==myName()&&selected.indexOf(u.name)<0&&(!q||String(u.name).indexOf(q)>=0)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  return (q&&!list.some(u=>u.name===q)?'<button type="button" class="mt-pchip add" data-person="'+esc(q)+'" onclick="mtAddName(this.dataset.person)">＋ "'+esc(q)+'" 추가</button>':'')
+    +list.slice(0,40).map(u=>'<button type="button" class="mt-pchip" data-person="'+esc(u.name)+'" onclick="mtAddName(this.dataset.person)">'+userAv(u)+esc(u.name)+'</button>').join('');
+}
+/* 입력칸은 그대로 두고 목록만 갱신해서 한글 조합(IME)이 끊기지 않게 합니다. */
+window.mtPickQ=v=>{cmp.q=v;const el=document.getElementById('mtPickList');if(el)el.innerHTML=pickerList()};
 window.mtAddName=function(name){
   const n=String(name||'').trim().slice(0,12);if(!n)return;
   if(!cmp.people.some(p=>p.name===n))cmp.people.push({name:n,self:n===myName(),items:['']});
@@ -614,7 +630,7 @@ window.mtSubmit=async function(){
 function wireWrite(){
   const legacy=window.socialLegacyWrite;
   if(typeof legacy==='function'&&!legacy.__mt){
-    const w=function(kind){if(kind==='prayer'){document.getElementById('ysWrite')?.remove();window.openThanksCompose(null,'prayer');return}return legacy.apply(this,arguments)};
+    const w=function(kind){if(kind==='prayer'){document.getElementById('ysWrite')?.remove();window.openThanksCompose(null,'thanks');return}return legacy.apply(this,arguments)};
     w.__mt=true;window.socialLegacyWrite=w;
   }
   const open=window.openSocialWrite;
