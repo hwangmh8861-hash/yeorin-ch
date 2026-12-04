@@ -1273,9 +1273,7 @@ function renderHero(){
   }else if(curTab==='calendar'){
     inner='<div class="hero-title">교회</div>';
   }else if(curTab==='addressbook'){
-    const n=(AD&&AD.contacts)?AD.contacts.length:0;
-    inner='<div class="hero-title">교회</div>'
-      +'<div class="hero-desc">교인 연락처 '+n+'명</div>';
+    inner='<div class="hero-title">교회</div>';
   }else if(curTab==='mypage'){
     inner='<div class="hero-title">나</div>';
   }
@@ -2658,7 +2656,7 @@ function renderCalendar(){
       +dots+'</div>';
   }
 
-  const catTabs='<div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap">'
+  const catTabs='<div class="cal-cat-tabs" style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap">'
     +'<button class="cat-tab" onclick="cef=\'all\';renderCalendar()" style="background:'+(cef==='all'?'var(--brand)':'var(--card)')+';color:'+(cef==='all'?'#fff':'var(--ink2)')+(cef==='all'?'':';box-shadow:var(--shadow-sm)')+'">전체</button>'
     +Object.entries(ET).map(function(entry){
       const k=entry[0],v=entry[1];
@@ -3688,6 +3686,7 @@ function renderAddressBook(){
       return a.localeCompare(b,'ko');
     });
 
+    html+='<div class="ab-list">';
     groupKeys.forEach(function(k){
       html+='<div class="ab-section"><div class="ab-section-hdr">'+k+'</div>';
       grouped[k].forEach(function(c){
@@ -3705,6 +3704,7 @@ function renderAddressBook(){
       });
       html+='</div>';
     });
+    html+='</div>';
   }
 
   // 플로팅 추가 버튼

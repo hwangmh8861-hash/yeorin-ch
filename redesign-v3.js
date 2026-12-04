@@ -77,10 +77,6 @@ html body .community-fab:not([style*="flex"]){display:none!important}
 html body #nanum-social-root{background:transparent!important}
 html body #nanum-social-root .ys-feed{border-top:0!important;padding:0 14px}
 html body #nanum-social-root .ys-post{background:#fff;border-radius:22px;margin-bottom:12px;border:0!important;box-shadow:0 1px 0 #E6E3D9}
-.v3-cont{background:#2F6B47;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.v3-cont small{display:block;font-size:12.5px;font-weight:700;color:#CFE5D7}
-.v3-cont b{display:block;font-size:23px;font-weight:900;letter-spacing:-.5px;margin-top:2px}
-.v3-cont button{flex:0 0 auto;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#2F6B47;font-size:15px;font-weight:900;font-family:inherit}
 html body .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 html body .cal-hdr{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 html body .cal-cell{min-height:52px!important;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent!important}
@@ -105,7 +101,7 @@ function navKey(){
   const t=tab();
   if(t==='main'||t==='home')return'main';
   if(t==='nanum'||t==='community')return'nanum';
-  if(t==='calendar'||t==='addressbook')return'church';
+  if(t==='calendar'||t==='notice'||t==='addressbook')return'church';
   if(t==='mypage')return'me';
   return t;
 }
@@ -256,12 +252,42 @@ function watch(){
 function segHtml(on){
   return '<div class="v3-seg" role="tablist">'
     +'<button type="button" class="'+(on==='calendar'?'on':'')+'" onclick="switchTab(\'calendar\')">일정</button>'
-    +'<button type="button" onclick="if(typeof showNoticeList===\'function\')showNoticeList()">공지</button>'
+    +'<button type="button" class="'+(on==='notice'?'on':'')+'" onclick="switchTab(\'notice\')">공지</button>'
     +'<button type="button" class="'+(on==='addressbook'?'on':'')+'" onclick="switchTab(\'addressbook\')">주소록</button></div>';
 }
 function addSeg(id,on){
   const el=document.getElementById(id);
   if(el&&!el.querySelector(':scope > .v3-seg'))el.insertAdjacentHTML('afterbegin',segHtml(on));
+}
+
+/* 공지: 팝업 대신 교회 탭 안의 페이지 */
+function ensureNoticePage(){
+  if(document.getElementById('page-notice'))return;
+  const cal=document.getElementById('page-calendar');
+  if(cal)cal.insertAdjacentHTML('afterend','<div class="page" id="page-notice"></div>');
+}
+function renderNoticePage(){
+  ensureNoticePage();
+  const el=document.getElementById('page-notice');
+  if(!el||typeof AD==='undefined'||!AD)return;
+  const list=(AD.notices||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(list.length)store('yeorin_lastNotice',list[0].id);
+  const dot=document.getElementById('noticeDot');if(dot)dot.style.display='none';
+  const me=(typeof CU!=='undefined'&&CU)?CU.id:null;
+  const items=list.map(n=>{
+    const body=String(n.content||'');
+    const long=body.length>140||body.split('\n').length>5;
+    let who='';try{who=typeof gm==='function'?(gm(n.authorId)||{}).name||'':''}catch(e){}
+    return '<article class="v3-nt">'
+      +'<div class="v3-nt-h"><b>'+esc(n.title||'')+'</b><span>'+esc(n.date||'')+(who?' · '+esc(who):'')+'</span></div>'
+      +'<div class="v3-nt-body'+(long?' clamp':'')+'">'+esc(body)+'</div>'
+      +(long?'<button type="button" class="v3-nt-more" onclick="this.previousElementSibling.classList.remove(\'clamp\');this.remove()">더 보기</button>':'')
+      +(n.authorId===me?'<div class="v3-nt-act"><button type="button" onclick="editNotice(\''+esc(n.id)+'\')">수정</button><button type="button" onclick="delNotice(\''+esc(n.id)+'\')">삭제</button></div>':'')
+      +'</article>';
+  }).join('');
+  el.innerHTML=segHtml('notice')
+    +'<button type="button" class="btn-dashed v3-nt-new" onclick="showNoticeForm()">새 공지 작성</button>'
+    +'<div class="v3-nt-list">'+(items||'<div class="v3-nt-empty">아직 등록된 공지가 없어요</div>')+'</div>';
 }
 
 /* ---------- 성경: 읽기표의 장 → 본문 열기 ---------- */
@@ -273,19 +299,6 @@ document.addEventListener('click',function(e){
   e.preventDefault();e.stopImmediatePropagation();
   window.openBibleReaderChapter(Number(m[1]),Number(m[2])+1);
 },true);
-
-function addContinue(){
-  const el=document.getElementById('page-bible');if(!el)return;
-  el.querySelectorAll('.v3-cont').forEach(x=>x.remove());
-  let sub='';try{sub=String(bsub||'')}catch(e){}
-  if(sub==='challenge'||!BIBLE)return;
-  let sel=null;try{sel=selBook}catch(e){}
-  if(sel!==null&&sel!==undefined)return;
-  const n=nextChapter();
-  const html='<div class="v3-cont"><div><small>이어 읽기</small><b>'+esc(BIBLE[n.bi].n)+' '+n.ch+'장</b></div><button type="button" onclick="openBibleReaderChapter('+n.bi+','+n.ch+')">읽기 시작</button></div>';
-  const tabs=el.querySelector('.sub-tabs');
-  if(tabs)tabs.insertAdjacentHTML('afterend',html);else el.insertAdjacentHTML('afterbegin',html);
-}
 
 /* ---------- 감싸기 ---------- */
 function wrap(name,after,before){
@@ -319,9 +332,15 @@ function install(){
     const t=tab(),sub=document.querySelector('#hero .hero-sub');
     if(sub&&(t==='calendar'||t==='addressbook'))sub.textContent='교회';
     if(sub&&t==='mypage')sub.textContent='나';
+    const inner=document.querySelector('#hero .hero-inner');
+    if(t==='notice'&&inner&&!inner.querySelector('.hero-title'))inner.insertAdjacentHTML('beforeend','<div class="hero-title">교회</div>');
   });
-  // v4: bible-reader.js provides the reading entry on both tabs.
   wrap('renderCalendar',function(){addSeg('page-calendar','calendar')});
+  ensureNoticePage();
+  window.showNoticeList=function(){if(tab()==='notice')renderNoticePage();else window.switchTab('notice')};
+  wrap('renderAll',function(){if(tab()==='notice')renderNoticePage()});
+  const baseSubmit=window.submitNotice;
+  if(typeof baseSubmit==='function')window.submitNotice=async function(){const r=await baseSubmit.apply(this,arguments);if(tab()==='notice')renderNoticePage();return r};
   wrap('renderAddressBook',function(){addSeg('page-addressbook','addressbook')});
   buildNav();watch();
   try{if(typeof CU!=='undefined'&&CU&&typeof AD!=='undefined'&&AD)window.renderAll()}catch(e){}
