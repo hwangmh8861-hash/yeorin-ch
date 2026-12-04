@@ -328,6 +328,20 @@ function findPost(id){return data.posts.find(x=>String(x.id)===String(id))}
 
 /* ---------- 올리기 / 수정 ---------- */
 let cmp=null;
+function familyNames(){return [myName(),...(cmp&&cmp.family||[]).map(x=>x.name)].filter((n,i,a)=>n&&a.indexOf(n)===i)}
+function canonicalFamilyName(name,family){
+  const n=String(name||'').trim(),mine=myName();
+  const candidates=[{name:mine,profileId:me()},...family];
+  const exact=candidates.find(x=>x.name===n);if(exact)return exact.name;
+  const matches=candidates.filter(x=>{const u=users().find(y=>String(y.id)===String(x.profileId));return n.length>=2&&(u&&u.name===n||x.name.endsWith(n)||n.endsWith(x.name))});
+  return matches.length===1?matches[0].name:'';
+}
+async function readMyFamily(){
+  if(!me()||!window.YeorinNative)throw new Error('not_signed_in');
+  const rows=await window.YeorinNative.directRpc('yeorin_my_family',{});
+  if(!Array.isArray(rows))throw new Error('family_load_failed');
+  return rows.filter(x=>x&&typeof x.name==='string'&&x.name.trim());
+}
 function draftKey(){return 'yeorin_mt_draft_'+me()}
 function recentKey(){return 'yeorin_mt_people_'+me()}
 function recentNames(){try{return JSON.parse(localStorage.getItem(recentKey())||'[]').filter(Boolean).slice(0,12)}catch(e){return[]}}
@@ -338,6 +352,9 @@ function clearDraft(){try{localStorage.removeItem(draftKey())}catch(e){}}
 
 window.openThanksCompose=async function(editId,type){
   inject();
+  const owner=me();let family=[];
+  try{family=await readMyFamily()}catch(e){toast('가족 명단을 불러오지 못했어요. 본인만 선택할 수 있어요.','error')}
+  if(!owner||owner!==me())return;
   const p=editId?findPost(editId):null;
   if(p){
     cmp={editId:p.id,type:p.postType==='thanks'?'thanks':'prayer',cat:p.prayerType||'',custom:p.customType||'',people:deserialize(p.situation),picker:false,q:'',lastOpen:false,saving:false};
@@ -346,7 +363,18 @@ window.openThanksCompose=async function(editId,type){
     cmp=d?{editId:null,type:d.type||'thanks',cat:d.cat||'',custom:d.custom||'',people:d.people,picker:false,q:'',lastOpen:false,saving:false}
       :{editId:null,type:type||'thanks',cat:'',custom:'',people:[{name:myName(),self:true,items:['']}],picker:false,q:'',lastOpen:false,saving:false};
   }
-  if(!cmp.people.length)cmp.people=[{name:myName(),self:true,items:['']}];
+  cmp.family=family;
+  const normalized=[],unavailable=[];
+  cmp.people.forEach(p=>{
+    const n=p.self?myName():canonicalFamilyName(p.name,family);
+    if(!n){unavailable.push(p);return}
+    const existing=normalized.find(x=>x.name===n);
+    if(existing)existing.items.push(...p.items);
+    else normalized.push({...p,name:n,self:n===myName()});
+  });
+  if(unavailable.length&&cmp.editId){cmp=null;toast('이전 글에 가족 외 이름이 있어 수정할 수 없어요. 기존 글은 유지됩니다.','error');return}
+  if(unavailable.length)toast('기존 임시저장의 가족 외 이름은 이번 작성에서 제외했어요.');
+  cmp.people=normalized.length?normalized:[{name:myName(),self:true,items:['']}];
   renderCompose();
   if(!data.at){try{await loadAll(false);if(cmp&&document.getElementById('mtCompose'))renderCompose()}catch(e){}}
 };
@@ -377,16 +405,9 @@ function renderCompose(){
   // 사람 선택
   const selected=cmp.people.map(p=>p.name);
   h+='<div class="mt-label">누구의 '+(pr?'기도제목':'감사')+'인가요?<small>가족 몫도 함께 올릴 수 있어요</small></div><div class="mt-people">';
-  const mine=myName(),isSelf=n=>n===mine||(n.length>=2&&mine.endsWith(n));
-  const fromLast=[];(lastMine()||{posts:[]}).posts.forEach(p=>(parseBody(p.situation)||[]).forEach(b=>{if(b.type==='person'&&b.name&&!isSelf(b.name)&&fromLast.indexOf(b.name)<0)fromLast.push(b.name)}));
-  const chips=[mine];recentNames().concat(fromLast).forEach(n=>{if(n&&!isSelf(n)&&chips.indexOf(n)<0)chips.push(n)});
-  cmp.people.forEach(p=>{if(chips.indexOf(p.name)<0)chips.push(p.name)});
-  chips.forEach(n=>{const on=selected.indexOf(n)>=0;h+='<button type="button" class="mt-pchip'+(on?' on':'')+'" data-person="'+esc(n)+'" onclick="mtTogglePerson(this.dataset.person)">'+personAv(n)+esc(n===myName()?n+' (나)':n)+'</button>'});
-  h+='<button type="button" class="mt-pchip add" onclick="mtPicker()">＋ 사람 추가</button></div>';
-  if(cmp.picker){
-    h+='<div class="mt-picker"><input id="mtPickQ" placeholder="교인 검색 또는 이름 직접 입력" value="'+esc(cmp.q)+'" oninput="mtPickQ(this.value)" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();mtAddName(this.value)}">'
-      +'<div class="mt-picker-list" id="mtPickList">'+pickerList()+'</div><div class="mt-picker-hint">앱에 없는 가족(자녀 등)은 이름을 입력하고 추가하세요. 다음부터는 위에 바로 보여요.</div></div>';
-  }
+  const chips=familyNames();
+  chips.forEach(n=>{const on=selected.indexOf(n)>=0;const f=(cmp.family||[]).find(x=>x.name===n);const u=f&&f.profileId?users().find(x=>String(x.id)===String(f.profileId)):null;h+='<button type="button" class="mt-pchip'+(on?' on':'')+'" data-person="'+esc(n)+'" onclick="mtTogglePerson(this.dataset.person)">'+(u?userAv(u):personAv(n))+esc(n===myName()?n+' (나)':n)+'</button>'});
+  h+='</div>';
   // 사람별 항목
   cmp.people.forEach((p,pi)=>{
     h+='<div class="mt-block"><div class="mt-block-h">'+personAv(p.name)+'<span class="nm">'+esc(p.name||'나')+'</span>'+(cmp.people.length>1?'<button type="button" onclick="mtRemovePerson('+pi+')">빼기</button>':'')+'</div>';
@@ -411,6 +432,7 @@ function grow(t){t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight
 window.mtType=t=>{cmp.type=t;if(t==='thanks')cmp.cat='';saveDraft();renderCompose()};
 window.mtToggleLast=()=>{cmp.lastOpen=!cmp.lastOpen;renderCompose()};
 window.mtTogglePerson=function(name){
+  if(!cmp||!familyNames().includes(name))return;
   const i=cmp.people.findIndex(p=>p.name===name);
   if(i>=0){
     if(cmp.people.length===1){toast('한 명 이상 선택해 주세요');return}
@@ -420,21 +442,6 @@ window.mtTogglePerson=function(name){
   }else cmp.people.push({name,self:name===myName(),items:['']});
   saveDraft();renderCompose();
 };
-window.mtPicker=()=>{cmp.picker=!cmp.picker;cmp.q='';renderCompose();if(cmp.picker)setTimeout(()=>document.getElementById('mtPickQ')?.focus(),30)};
-function pickerList(){
-  const selected=cmp.people.map(p=>p.name),q=cmp.q.trim();
-  const list=users().filter(u=>u.name&&u.name!==myName()&&selected.indexOf(u.name)<0&&(!q||String(u.name).indexOf(q)>=0)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
-  return (q&&!list.some(u=>u.name===q)?'<button type="button" class="mt-pchip add" data-person="'+esc(q)+'" onclick="mtAddName(this.dataset.person)">＋ "'+esc(q)+'" 추가</button>':'')
-    +list.slice(0,40).map(u=>'<button type="button" class="mt-pchip" data-person="'+esc(u.name)+'" onclick="mtAddName(this.dataset.person)">'+userAv(u)+esc(u.name)+'</button>').join('');
-}
-/* 입력칸은 그대로 두고 목록만 갱신해서 한글 조합(IME)이 끊기지 않게 합니다. */
-window.mtPickQ=v=>{cmp.q=v;const el=document.getElementById('mtPickList');if(el)el.innerHTML=pickerList()};
-window.mtAddName=function(name){
-  const n=String(name||'').trim().slice(0,12);if(!n)return;
-  if(!cmp.people.some(p=>p.name===n))cmp.people.push({name:n,self:n===myName(),items:['']});
-  cmp.picker=false;cmp.q='';saveDraft();renderCompose();
-  setTimeout(()=>{const pi=cmp.people.findIndex(p=>p.name===n);document.getElementById('mti-'+pi+'-0')?.focus()},30);
-};
 window.mtRemovePerson=function(pi){const p=cmp.people[pi];if(!p)return;window.mtTogglePerson(p.name)};
 window.mtItem=function(pi,ii,el){cmp.people[pi].items[ii]=el.value;grow(el);saveDraft()};
 window.mtAddItem=function(pi){cmp.people[pi].items.push('');saveDraft();renderCompose();setTimeout(()=>document.getElementById('mti-'+pi+'-'+(cmp.people[pi].items.length-1))?.focus(),30)};
@@ -443,6 +450,7 @@ window.mtCat=c=>{cmp.cat=c;saveDraft();renderCompose()};
 window.mtCustom=v=>{cmp.custom=v;saveDraft()};
 window.mtSubmit=async function(){
   if(!cmp||cmp.saving)return;
+  if(cmp.people.some(p=>!familyNames().includes(p.name))){toast('본인과 등록된 가족만 선택할 수 있어요.','error');return}
   const text=serialize(cmp.people);
   if(!text){toast('내용을 입력해 주세요','error');return}
   const pt=cmp.type==='prayer'?'prayer':'thanks';
@@ -461,7 +469,6 @@ window.mtSubmit=async function(){
       clearDraft();
       try{if(typeof bumpPostDate==='function')bumpPostDate('prayer',td(),1)}catch(e){}
     }
-    saveRecent(cmp.people.filter(p=>!p.self).map(p=>p.name));
     const wasEdit=!!cmp.editId;
     cmp.saving=false;closeLayer('mtCompose');cmp=null;
     toast(wasEdit?'수정한 내용을 저장했어요':'감사·기도를 올렸어요','success');
