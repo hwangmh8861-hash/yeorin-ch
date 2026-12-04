@@ -125,6 +125,7 @@ html[data-yeorin-ui="4"] body #page-bible .ch-status{font-weight:500!important;f
 html[data-yeorin-ui="4"] body #page-bible .ch-status.is-completed{background:#E3ECE2;color:var(--brand)}
 html[data-yeorin-ui="4"] body #page-bible .ch-status.is-upcoming{background:#E9EEF8;color:#385D94}
 html[data-yeorin-ui="4"] body #page-bible .ch-section-desc{margin-bottom:12px}
+html[data-yeorin-ui="4"] body #page-bible .ch-read-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 0;border:0;background:var(--brand-soft)!important;color:var(--brand)!important}
 html[data-yeorin-ui="4"] body #page-bible .ch-admin{margin:28px 0 8px;text-align:center}
 html[data-yeorin-ui="4"] body #page-bible .ch-admin-btn{border:0;background:none;min-height:44px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
 html[data-yeorin-ui="4"] body .popup .ch-admin-note{font-size:13px;line-height:1.6;color:var(--ink3);margin:-4px 0 14px}

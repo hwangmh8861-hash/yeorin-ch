@@ -2476,6 +2476,15 @@ function renderChDetail(cid){
   const done=challengeStatus(ch,today)==='completed';
   const started=ch.startDate<=today;
   const todayCerted=certs.some(function(c){return c.userId===CU.id&&c.date===today;});
+  // 챌린지 책을 내가 아직 안 읽은 첫 장부터 바로 연다 (다 읽었으면 1장)
+  const readBi=BIBLE.findIndex(function(b){return b.n===ch.book;});
+  let readBtn='';
+  if(readBi>=0&&typeof window.openBibleReaderChapter==='function'){
+    const prog=new Set(AD.myBibleProgress||[]);
+    let nextCh=1;
+    for(let i=0;i<BIBLE[readBi].c;i++){if(!prog.has(readBi+'-'+i)){nextCh=i+1;break;}}
+    readBtn='<button class="btn-full ch-read-btn" onclick="openBibleReaderChapter('+readBi+','+nextCh+')">'+ico('book',17)+' '+escapeHtml(ch.book)+' '+nextCh+'장 읽기</button>';
+  }
 
   const memberStats=ch.memberIds.map(function(uid){
     const cnt=certs.filter(function(c){return c.userId===uid;}).length;
@@ -2507,6 +2516,7 @@ function renderChDetail(cid){
     +(done?'<div class="ch-completion-banner"><div class="ch-completion-icon">'+ico('check',22,'#fff')+'</div><div><div class="ch-completion-title">챌린지 완료</div><div class="ch-completion-desc">'+(ch.endDate<today?'기간이 종료되었어요 · '+ch.endDate.replace(/-/g,'.')+' 종료':'완료 처리된 챌린지예요')+'<br>함께한 읽기 기록을 확인해 보세요.</div></div></div>':challengeBadge(ch,today))
     +'<div class="ch-card-title" style="font-size:19px">'+escapeHtml(ch.title)+'</div>'
     +'<div class="ch-meta">'+escapeHtml(ch.book)+' · '+ch.startDate+'~'+ch.endDate+' · '+ch.memberIds.length+'명 · '+(done?'최종 달성률':'전체')+' '+op+'%</div>'
+    +readBtn
     +(isMem&&!done&&started&&!todayCerted?'<button class="btn-full" onclick="certToday(\''+cid+'\')" style="background:var(--gold);color:#fff;margin:12px 0">'+ico('check',17,'#fff')+' 오늘 읽었어요!</button>':'')
     +(isMem&&!done&&todayCerted?'<div style="text-align:center;padding:12px;background:var(--brand-soft);border-radius:14px;margin:12px 0;font-size:14px;font-weight:700;color:var(--brand2)">'+ico('check',16)+' 오늘 인증 완료!</div>':'')
     +(!done&&!started?'<div class="ch-section-desc">'+ch.startDate+'부터 읽기 인증을 할 수 있어요.</div>':'')
