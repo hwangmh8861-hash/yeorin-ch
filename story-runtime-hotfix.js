@@ -64,7 +64,7 @@ function renderStrip(list){
     const a=(x.list[0]&&x.list[0].author)||{},seen=x.list.every(s=>s.viewed);
     h+='<button class="ys-story'+(seen?' seen':'')+'" onclick="openStoryUser(\''+esc(x.authorId)+'\')"><div class="ys-ring"><div class="ys-face">'+face(a)+'</div></div><div class="ys-name">'+esc(a.name||'')+'</div></button>';
   });
-  host.innerHTML=h;
+  if(host.innerHTML!==h)host.innerHTML=h;
   host.dataset.storyV2='1';
   return true;
 }
@@ -126,8 +126,12 @@ window.addEventListener('popstate',function(e){
 
 // 기존 스토리 런타임이 strip을 다시 그리면 mine 판정이 초기 CU 타이밍에 흔들릴 수 있어
 // hotfix 마커가 사라진 경우 서버 기준으로 한 번 더 동기화해 복원합니다.
+// React only to a newly created strip, not to competing DOM decorations.
+let observedStrip=null;
 const mo=new MutationObserver(()=>{
   const host=document.querySelector('#nanum-social-root .ys-stories');
+  if(host===observedStrip)return;
+  observedStrip=host;
   if(host&&!host.querySelector('[data-story-hotfix="1"]'))scheduleRefresh(120);
 });
 mo.observe(document.documentElement,{childList:true,subtree:true});
