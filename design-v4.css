@@ -1,0 +1,141 @@
+/* Yeorin v4 — shared presentation contract; existing application logic remains.
+   No ornamental left rules, decorative graphics or gradient surfaces.
+   Version selector keeps legacy runtime styles from winning the cascade. */
+html[data-yeorin-ui="4"]{
+ --brand:#2F654C;--brand2:#2F654C;--brand3:#75947B;--brand-soft:#EAF0E9;
+ --accent:#D8E6DB;--bg:#FDFCFA!important;--card:#FFF;
+ --ink:#29342D;--ink2:#46564A;--ink3:#68756B;--line:#E7E9E3;--line2:#D8DED6;--b0:#F3F4EF;
+ --gold:#9A783E;--red:#A8463D;--blue:#3B6F9B;--shadow:none;--shadow-sm:none;--r:12px;--max:480px;
+ --ui-space:20px;--ui-section:28px;--ui-radius:12px;--ui-control:8px;color-scheme:light
+}
+html[data-yeorin-ui="4"] body{background:var(--bg)!important;color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif!important;font-size:15px;font-weight:400;line-height:1.6;letter-spacing:-.015em;-webkit-font-smoothing:antialiased}
+html[data-yeorin-ui="4"] :is(button,input,textarea,select){font-family:inherit;letter-spacing:inherit}
+html[data-yeorin-ui="4"] :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+html[data-yeorin-ui="4"] body :is(h1,h2,h3,h4){font-weight:600;letter-spacing:-.025em}
+html[data-yeorin-ui="4"] body :is(.hero,.sheet,#appFrame){background:var(--bg)!important;border-radius:0!important;box-shadow:none!important}
+html[data-yeorin-ui="4"] body .hero{padding:calc(8px + env(safe-area-inset-top)) 0 8px!important;background-image:none!important}
+html[data-yeorin-ui="4"] body .hero-inner{padding:0 var(--ui-space)}
+html[data-yeorin-ui="4"] body .hero-top{margin-bottom:12px}
+html[data-yeorin-ui="4"] body .hero .hero-logo img{height:36px!important;filter:none!important}
+html[data-yeorin-ui="4"] body .hero .hero-btn{background:transparent!important;box-shadow:none!important;color:var(--ink)!important;border-radius:8px!important}
+html[data-yeorin-ui="4"] body .hero .hero-title{font-size:24px!important;font-weight:600!important;line-height:1.35;letter-spacing:-.035em;color:var(--ink)!important;margin-top:4px!important}
+html[data-yeorin-ui="4"] body .hero :is(.hero-sub,.hero-desc){font-size:13px!important;font-weight:400!important;color:var(--ink3)!important;letter-spacing:0!important}
+html[data-yeorin-ui="4"] body .content{padding:8px var(--ui-space) calc(90px + env(safe-area-inset-bottom))!important}
+html[data-yeorin-ui="4"] body .sheet{margin-top:0!important}
+html[data-yeorin-ui="4"] body .bottom-bar{bottom:0!important;left:50%;width:100%!important;max-width:var(--max)!important;border:0!important;border-top:1px solid var(--line2)!important;border-radius:0!important;background:#FFF!important;box-shadow:none!important;backdrop-filter:none!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom))!important}
+html[data-yeorin-ui="4"] body .bottom-inner .btab{min-height:52px;border-radius:0!important;color:var(--ink3)!important;font-size:11px!important;font-weight:400!important;background:transparent!important;gap:4px}
+html[data-yeorin-ui="4"] body .bottom-inner .btab.active{font-weight:600!important;color:var(--brand)!important;background:transparent!important}
+html[data-yeorin-ui="4"] body .bottom-inner .btab.active .bico{transform:none!important}
+html[data-yeorin-ui="4"] body :is(.card,.stat-card,.cat-group,.v3-steps,.ch-card,.yb-reader-card,.ab-card,.community-post,.mt-card,.cr-card){box-shadow:none!important;border-radius:var(--ui-radius)!important}
+html[data-yeorin-ui="4"] body :is(.sec-title,.ch-section-title,.sh-title,.accordion-header,.v3-steps-h b,.yb-reader-title,.cal-nav h2,.community-title,.cr-title,.mt-sec){font-size:18px!important;font-weight:600!important;color:var(--ink);letter-spacing:-.025em!important;line-height:1.4}
+html[data-yeorin-ui="4"] body :is(.sec-more,.ch-section-desc,.ch-meta,.v3-step-s,.yb-reader-desc,.yb-reader-guide,.yb-chapter-sub,.cr-sub,.stat-label,.ab-card-phone,.ab-info-label,.community-time,.ys-time){font-size:13px!important;font-weight:400!important;color:var(--ink3)!important;letter-spacing:0!important}
+html[data-yeorin-ui="4"] body :is(.btn-primary,.btn-full,.btn-sm,.btn-pill,.btn-more,.btn-dashed,.v3-go,.yb-reader-actions button,.yb-read-complete,.yb-reader-head button,.yb-nav-row button,.cr-btn,.cr-save,.push-btn,.community-submit,.ys-primary,.mt-cta,.ab-edit-btns button,.ab-action-btn){border-radius:var(--ui-control)!important;font-weight:500!important;box-shadow:none!important;background-image:none!important}
+html[data-yeorin-ui="4"] body :is(.btn-primary,.btn-full,.yb-reader-actions button,.yb-read-complete,.cr-save,.community-submit,.ys-primary){min-height:46px;font-size:15px!important}
+html[data-yeorin-ui="4"] body :is(.btn-dashed,.btn-more){background:transparent!important;border:1px solid var(--line2)!important;color:var(--brand)!important;min-height:44px;padding:10px 14px;font-size:14px!important}
+html[data-yeorin-ui="4"] body :is(.input-field,.select-field,.ab-search,.cr-time,.yb-reader-selects select,.community-compose textarea,.community-comment-input,.ys-commentbox input,.mt-picker input,.mt-item textarea){border:1px solid var(--line2)!important;border-radius:var(--ui-control)!important;background:#FFF!important;font-size:15px!important;box-shadow:none!important;font-weight:400!important}
+html[data-yeorin-ui="4"] body :is(.input-field,.select-field,.ab-search,.cr-time,.yb-reader-selects select){min-height:44px}
+html[data-yeorin-ui="4"] body :is(.q-label,.qt-label,.ab-section-hdr,.ob-title,.auth-box h1,.popup h3,.detail-nav-label,.my-name,.ab-card-name,.ab-detail-name,.ch-card-title,.yb-scripture-title,.yb-chapter-title,.yb-reader-head-title,.cr-sheet-title,.community-name,.ys-user,.mt-card-name){font-weight:600!important;letter-spacing:-.02em!important}
+html[data-yeorin-ui="4"] body :is(.v3-step-t,.ch-participation,.ch-progress .pname,.ch-progress .pct,.cr-row-name,.cr-toggle-label,.ab-info-value,.my-menu-item,.ys-act,.community-action,.c-name,.cat-label,.book-tile,.ch-btn,.yb-book-btn,.yb-chapter-btn,.yb-verse-no){font-weight:500!important}
+html[data-yeorin-ui="4"] body :is(.popup,.cr-sheet,.push-sheet,.ys-sheet,.community-compose,.yn-unified-sheet){border-radius:16px 16px 0 0!important;box-shadow:0 -8px 32px rgba(30,45,35,.12)!important}
+html[data-yeorin-ui="4"] body :is(.sub-tabs,.ch-filter-tabs,.v3-seg){display:flex;gap:0;background:transparent!important;border-radius:0!important;border-bottom:1px solid var(--line2);padding:0!important;margin:18px 0!important}
+html[data-yeorin-ui="4"] body :is(.sub-tab,.ch-filter-tab,.v3-seg button){flex:1;min-width:0;min-height:46px;border:0;border-bottom:2px solid transparent;border-radius:0!important;background:transparent!important;color:var(--ink3)!important;font-size:14px!important;font-weight:400!important;box-shadow:none!important}
+html[data-yeorin-ui="4"] body :is(.sub-tab.active,.ch-filter-tab.active,.v3-seg button.on){color:var(--brand)!important;border-bottom-color:var(--brand);font-weight:600!important}
+html[data-yeorin-ui="4"] body .ch-filter-count{background:transparent!important;padding:0;font-weight:500;color:inherit}
+html[data-yeorin-ui="4"] body :is(.v3-chip,.filter-tab,.ab-role-tab,.cat-tab){font-weight:500!important;box-shadow:none!important}
+html[data-yeorin-ui="4"] body :is(.v3-chip.on,.filter-tab.active,.ab-role-tab.active,.cat-tab.active){background:var(--brand)!important;color:#FFF!important}
+html[data-yeorin-ui="4"] body .progress-bar-bg{background:var(--line)!important;height:6px;border-radius:4px}
+html[data-yeorin-ui="4"] body .progress-bar-fill{background-image:none!important}
+html[data-yeorin-ui="4"] body :is(.tile-featured,.side-menu-hdr,.ab-detail-hero,.ab-card-avatar,.ab-fab){background:var(--brand)!important}
+html[data-yeorin-ui="4"] body :is(.tile-featured::after,.ab-detail-hero::before){display:none!important}
+html[data-yeorin-ui="4"] body :is(.qt-verse,.ys-ref,.nv-blk,.mt-person,.mt-item,.verse-card,.tile-featured,.ch-card){border-left:0!important}
+html[data-yeorin-ui="4"] body :is(.qt-verse,.ys-ref,.nv-blk,.mt-person,.mt-item)::before{border-left:0!important}
+html[data-yeorin-ui="4"] body :is(.card,.verse-card,.ys-ref,.qt-block,.nv-blk) [style*="border-left:"]{border-left:0!important}
+/* HOME: one focal surface, then continuous reading and activity sections */
+html[data-yeorin-ui="4"] body #page-main .verse-card{background:#E9EDE2!important;border:0!important;border-radius:14px!important;padding:22px 20px!important;box-shadow:none!important;margin:0 0 28px!important;color:#293F30!important;text-align:left}
+html[data-yeorin-ui="4"] body #page-main .verse-card .verse-label{font-size:13px!important;letter-spacing:0!important;font-weight:500!important;color:#536B52!important;margin-bottom:16px}
+html[data-yeorin-ui="4"] body #page-main .verse-card .verse-text{font-family:inherit;font-size:20px!important;font-weight:500!important;line-height:1.75!important;letter-spacing:-.025em;color:#293F30!important;word-break:keep-all;overflow-wrap:anywhere}
+html[data-yeorin-ui="4"] body #page-main .verse-card .verse-ref{font-size:13px!important;font-weight:400!important;color:#536B52!important;letter-spacing:0}
+html[data-yeorin-ui="4"] body #page-main .verse-card .btn-pill{background:transparent!important;color:var(--brand)!important;padding:6px 0!important;font-size:13px!important}
+html[data-yeorin-ui="4"] body #page-main .verse-card > div[style*="brand-soft"]{background:transparent!important;color:var(--ink2)!important;padding:0!important}
+html[data-yeorin-ui="4"] body #page-main .v3-steps{background:transparent!important;border:0!important;padding:0!important;margin:0 0 28px!important}
+html[data-yeorin-ui="4"] body .v3-steps-h{margin-bottom:10px}
+html[data-yeorin-ui="4"] body .v3-steps-n{background:transparent;color:var(--brand);font-weight:500;padding:0}
+html[data-yeorin-ui="4"] body .v3-step{min-height:64px;gap:10px;border-top:1px solid var(--line)}
+html[data-yeorin-ui="4"] body .v3-dot{width:22px;height:22px;flex-basis:22px;border-width:1.5px}
+html[data-yeorin-ui="4"] body .v3-go{min-height:40px;padding:0 12px;background:transparent;color:var(--brand)}
+html[data-yeorin-ui="4"] body .v3-go.soft{background:transparent}
+html[data-yeorin-ui="4"] body #page-main > .card:not(.verse-card){background:transparent!important;border:0!important;padding:0!important;margin:0 0 28px!important}
+html[data-yeorin-ui="4"] body #page-main .v4-home-stats{background:#F1F3EC;gap:0!important;border-radius:12px;padding:14px 0;margin-bottom:28px!important}
+html[data-yeorin-ui="4"] body #page-main .v4-home-stats .card{background:transparent!important;padding:4px 16px!important;border-radius:0!important;border:0!important}
+html[data-yeorin-ui="4"] body #page-main .v4-home-stats .card+ .card{border-left:0!important}
+html[data-yeorin-ui="4"] body #page-main .v4-home-stats [style*="font-weight:900"]{font-weight:600!important}
+html[data-yeorin-ui="4"] body #page-main .evt-icon{background:transparent!important;border-radius:0!important}
+/* BIBLE: compact progress and action area, actual content below tabs */
+.v4-reading-progress{margin:8px 0 24px}
+.v4-progress-heading,.v4-progress-metrics{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.v4-progress-heading{font-size:14px;font-weight:500;color:var(--ink2)}
+.v4-text-action{border:0;background:none;color:var(--brand);font-size:13px;font-weight:500;padding:8px 0;min-height:40px}
+.v4-progress-metrics{margin:0 0 10px}
+.v4-progress-metrics strong{font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.045em;color:var(--brand);font-variant-numeric:tabular-nums}
+.v4-progress-metrics small{font-size:22px;font-weight:500;margin-left:2px}
+.v4-progress-metrics span{font-size:14px;color:var(--ink3)}
+html[data-yeorin-ui="4"] body #page-bible .yb-reader-card{background:#F1F3EC!important;border:0!important;border-radius:12px!important;padding:16px!important;margin:0 0 20px!important}
+html[data-yeorin-ui="4"] body #page-bible .yb-reader-icon{display:none!important}
+html[data-yeorin-ui="4"] body #page-bible .yb-reader-desc{display:none}
+html[data-yeorin-ui="4"] body #page-bible .yb-reader-last{background:transparent!important;padding:0!important;margin-top:8px;font-size:14px;font-weight:400}
+html[data-yeorin-ui="4"] body #page-bible .yb-reader-last strong{font-weight:600}
+html[data-yeorin-ui="4"] body #ybReaderCard .yb-link-card-progress{display:none!important}
+html[data-yeorin-ui="4"] body #page-bible :is(.stat-card,.cat-group,.card,.cr-card){background:transparent!important;border:0!important;border-radius:0!important;padding:14px 0!important;margin:0 0 20px!important;box-shadow:none!important}
+html[data-yeorin-ui="4"] body #page-bible .ch-card{background:#FFF!important;border:1px solid var(--line2)!important;border-radius:12px!important;padding:16px!important;margin-bottom:12px}
+html[data-yeorin-ui="4"] body #page-bible .ch-card.ch-completed{background:#F3F5F0!important}
+html[data-yeorin-ui="4"] body #page-bible .ch-card-title{font-size:17px!important;line-height:1.45}
+html[data-yeorin-ui="4"] body #page-bible .ch-status{font-weight:500!important;font-size:12px!important;border-radius:6px}
+html[data-yeorin-ui="4"] body #page-bible .ch-section-desc{margin-bottom:12px}
+html[data-yeorin-ui="4"] body #page-bible .cr-card{border-top:1px solid var(--line2)!important}
+html[data-yeorin-ui="4"] body .cr-head-icon{background:transparent!important;width:24px!important;height:26px!important;border-radius:0!important;color:var(--brand)}
+html[data-yeorin-ui="4"] body .cr-btn{min-height:40px;font-size:13px!important;padding:8px 12px!important}
+html[data-yeorin-ui="4"] body #bibleReaderRoot :is(.yb-scripture,.yb-book-group,.yb-chapter-grid,.yb-link-summary,.yb-link-status){box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;padding-left:0!important;padding-right:0!important}
+html[data-yeorin-ui="4"] body #bibleReaderRoot .yb-scripture{padding-top:22px!important}
+html[data-yeorin-ui="4"] body #bibleReaderRoot .yb-verse{font-size:17px;line-height:1.9;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
+html[data-yeorin-ui="4"] body #bibleReaderRoot .yb-link-status.is-read{background:var(--brand-soft)!important;padding:12px!important;border-radius:8px!important}
+html[data-yeorin-ui="4"] body #bibleReaderRoot :is(.yb-book-btn,.yb-chapter-btn){border-radius:8px!important;min-height:44px}
+/* NANUM: editorial feed, no panel around each post or scripture */
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-feed{padding:0!important}
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-post,html[data-yeorin-ui="4"] body #page-community .community-post{background:transparent!important;border:0!important;border-bottom:1px solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;padding:18px 0!important;margin:0!important}
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-ref{background:#F1F3EC!important;border:0!important;border-radius:8px!important;box-shadow:none!important;font-weight:500!important;padding:14px!important}
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-ref::before{font-weight:400!important;font-size:12px!important;color:var(--ink3)!important;border:0!important}
+html[data-yeorin-ui="4"] body #nanum-social-root :is(.ys-ref-title,.ys-verse-more){font-weight:500!important}
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-verse-text{font-weight:400!important;font-size:15px!important;line-height:1.8!important}
+html[data-yeorin-ui="4"] body #nanum-social-root .ys-verse-fade{background:linear-gradient(transparent,#F1F3EC)!important}
+html[data-yeorin-ui="4"] body :is(.ys-body,.community-text){font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+html[data-yeorin-ui="4"] body :is(.ys-write,.community-fab){border-radius:10px!important;font-weight:500!important;box-shadow:none!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html[data-yeorin-ui="4"] body .v3-cmt-btn{font-weight:500}
+html[data-yeorin-ui="4"] body .hero .dchip{box-shadow:none!important;border-radius:8px!important}
+html[data-yeorin-ui="4"] body .hero .dchip.sel{background:var(--brand)!important}
+html[data-yeorin-ui="4"] body .hero .dchip .dc-day{font-weight:500!important}
+html[data-yeorin-ui="4"] body .hero .dchip.sel :is(.dc-day,.dc-dow){color:#fff!important}
+/* CHURCH: date grid and contacts as lists */
+html[data-yeorin-ui="4"] body :is(#page-calendar,#page-addressbook) > .card{background:transparent!important;border:0!important;padding:12px 0!important;border-radius:0!important}
+html[data-yeorin-ui="4"] body #page-calendar .cal-cell{box-shadow:none!important;border-radius:8px!important;min-height:52px!important}
+html[data-yeorin-ui="4"] body #page-calendar .cal-day{font-weight:500!important}
+html[data-yeorin-ui="4"] body #page-calendar .cal-cell.today{background:var(--brand-soft)!important;box-shadow:inset 0 0 0 1px var(--brand3)!important}
+html[data-yeorin-ui="4"] body #page-addressbook .ab-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important;margin:0!important}
+html[data-yeorin-ui="4"] body :is(.ab-card-avatar,.ab-detail-avatar){border-radius:50%!important;font-weight:500!important}
+html[data-yeorin-ui="4"] body .ab-info-icon{background:transparent!important;color:var(--brand)}
+/* ME: one intentional green summary, flat menu */
+html[data-yeorin-ui="4"] body #page-mypage .my-header{padding:12px 0 24px;text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 16px;align-items:center}
+html[data-yeorin-ui="4"] body #page-mypage .my-avatar{grid-row:span 2;width:64px;height:64px;margin:0}
+html[data-yeorin-ui="4"] body #page-mypage .my-name{font-size:20px;align-self:end}
+html[data-yeorin-ui="4"] body #page-mypage .my-bio{font-size:14px;align-self:start;margin-top:0;overflow-wrap:anywhere}
+html[data-yeorin-ui="4"] body #page-mypage .card:not(.v4-faith-stats){background:transparent!important;border:0!important;padding:0!important}
+html[data-yeorin-ui="4"] body #page-mypage .v4-faith-stats{background:var(--brand)!important;padding:20px 16px!important;border:0!important;color:#FFF;margin-bottom:24px!important}
+.v4-faith-title{font-size:16px;font-weight:500;margin:0 0 14px;color:white}
+html[data-yeorin-ui="4"] body #page-mypage .stat-grid{gap:4px}
+html[data-yeorin-ui="4"] body #page-mypage .stat-item{background:transparent!important;padding:6px 0;border-radius:0}
+html[data-yeorin-ui="4"] body #page-mypage .stat-num{font-size:22px;font-weight:600!important;color:#fff!important}
+html[data-yeorin-ui="4"] body #page-mypage .stat-label{color:#E2EDE3!important;font-size:12px!important}
+html[data-yeorin-ui="4"] body #page-mypage .my-menu-item{min-height:54px}
+html[data-yeorin-ui="4"] body .auth-box{border:1px solid var(--line2);border-radius:12px;box-shadow:none!important}
+/* Honor narrow screens and accessibility preferences. */
+@media(max-width:360px){html[data-yeorin-ui="4"]{--ui-space:16px}html[data-yeorin-ui="4"] body .v3-step-s{white-space:normal}html[data-yeorin-ui="4"] body #page-mypage .stat-num{font-size:19px}}
+@media(prefers-reduced-motion:reduce){html[data-yeorin-ui="4"] body .page{animation:none}}

@@ -172,7 +172,7 @@ function decorateHome(el){
   if(!el)return;
   el.querySelectorAll('.community-main-link').forEach(x=>x.remove());
   const old=el.querySelector('#v3Steps');if(old)old.remove();
-  if(typeof AD!=='undefined'&&AD)el.insertAdjacentHTML('afterbegin',stepsHtml());
+  if(typeof AD!=='undefined'&&AD){const verse=el.querySelector('.verse-card');if(verse)verse.insertAdjacentHTML('afterend',stepsHtml());else el.insertAdjacentHTML('afterbegin',stepsHtml());}
 }
 window.v3Step=function(k){
   if(k==='verse'){
@@ -320,7 +320,7 @@ function install(){
     if(sub&&(t==='calendar'||t==='addressbook'))sub.textContent='교회';
     if(sub&&t==='mypage')sub.textContent='나';
   });
-  wrap('renderBible',addContinue);
+  // v4: bible-reader.js provides the reading entry on both tabs.
   wrap('renderCalendar',function(){addSeg('page-calendar','calendar')});
   wrap('renderAddressBook',function(){addSeg('page-addressbook','addressbook')});
   buildNav();watch();

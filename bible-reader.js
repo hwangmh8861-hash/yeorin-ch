@@ -109,7 +109,7 @@
     if(typeof viewChId!=='undefined'&&viewChId)return;
     const tabs=page.querySelector('.sub-tabs');
     if(!tabs)return;
-    tabs.insertAdjacentHTML('afterend',cardHtml());
+    tabs.insertAdjacentHTML('beforebegin',cardHtml());
   }
 
   function root(){

@@ -31,11 +31,11 @@ html=html.replace(
 );
 html=html.replace(
   /<meta name="theme-color" content="[^"]*">/,
-  '<meta name="theme-color" content="#F6F4EE">'
+  '<meta name="theme-color" content="#FDFCFA">'
 );
 
 const yeorinUiPatch=`<style id="yeorin-ui-hotfix">
-html{background:#F6F4EE!important;}
+html{background:#FDFCFA!important;}
 .hero{padding-top:calc(12px + env(safe-area-inset-top))!important;}
 [id^="yeorin"] [style*="border-left"]{border-left:none!important;}
 #yeorinQT .yeorin-img-lg,#yeorinBible .yeorin-img-lg{height:120px!important;width:auto!important;max-width:none!important;object-fit:contain!important;margin-right:14px!important;}
@@ -44,7 +44,9 @@ html{background:#F6F4EE!important;}
 </style>`;
 const headAt=html.lastIndexOf('</head>');
 if(headAt<0)throw new Error('index.html head close tag not found');
-html=html.slice(0,headAt)+yeorinUiPatch+'\n'+html.slice(headAt);
+const designCss=await readFile(join(root,'design-v4.css'),'utf8');
+if(/<\/style/i.test(designCss))throw new Error('Unexpected style closing tag in design-v4.css');
+html=html.slice(0,headAt)+yeorinUiPatch+'\n<style id="yeorin-design-v4">'+designCss+'</style>\n'+html.slice(headAt);
 
 // 네이티브 Supabase 엔진과 UI 패치를 본문에 직접 삽입합니다.
 const native=await readFile(join(root,'supabase-native.js'),'utf8');
@@ -86,5 +88,5 @@ const tag='<script>\n'+inline+'\n</script>';
 const at=html.lastIndexOf('</body>');
 if(at<0)throw new Error('index.html body close tag not found');
 html=html.slice(0,at)+tag+'\n'+html.slice(at);
-await writeFile(join(dist,'index.html'),await readFile(join(root,'maintenance.html'),'utf8'),'utf8');
+await writeFile(join(dist,'index.html'),html,'utf8');
 console.log('Yeorin Supabase-only build complete');
