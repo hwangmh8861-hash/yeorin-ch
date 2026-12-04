@@ -86,5 +86,5 @@ const tag='<script>\n'+inline+'\n</script>';
 const at=html.lastIndexOf('</body>');
 if(at<0)throw new Error('index.html body close tag not found');
 html=html.slice(0,at)+tag+'\n'+html.slice(at);
-await writeFile(join(dist,'index.html'),html,'utf8');
+await writeFile(join(dist,'index.html'),await readFile(join(root,'maintenance.html'),'utf8'),'utf8');
 console.log('Yeorin Supabase-only build complete');
