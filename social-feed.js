@@ -57,17 +57,25 @@ async function load(reset,opts){
   try{
     const wantAux=!!opts.aux||!auxLoadedAt||now-auxLoadedAt>=AUX_TTL;
     const tasks=[rpc('yeorin_social_feed',{p_kind:state.kind,p_author_ids:state.authors.length?state.authors:null,p_page:state.page,p_per_page:15,p_date:state.date||null})];
+    // Auxiliary requests must never prevent the main feed from rendering.
     if(reset&&wantAux){
-      tasks.push(rpc('yeorin_story_feed',{}));
-      tasks.push(rpc('yeorin_avatars',{}).catch(()=>null));
+      const storyJob=rpc('yeorin_story_feed',{}).then(rows=>{
+        if(Array.isArray(rows)){state.stories=rows;refreshStrip()}
+      }).catch(e=>console.warn('[social stories]',e));
+      const avatarJob=rpc('yeorin_avatars',{}).then(rows=>{
+        if(rows&&window.YeorinAvatar)YeorinAvatar.applyMap(rows)
+      }).catch(e=>console.warn('[social avatars]',e));
+      auxLoadedAt=Date.now();
+      void Promise.allSettled([storyJob,avatarJob]);
     }
 
-    const res=await Promise.all(tasks),f=res[0]||{},incoming=f.posts||[];
-    if(reset&&wantAux){
-      state.stories=res[1]||[];
-      if(res[2]&&window.YeorinAvatar)YeorinAvatar.applyMap(res[2]);
-      auxLoadedAt=Date.now();
+    let f;
+    try{f=await tasks[0]}catch(first){
+      if(/session_expired|unauthorized/i.test(String(first&&first.message)))throw first;
+      f=await rpc('yeorin_social_feed',{p_kind:state.kind,p_author_ids:state.authors.length?state.authors:null,p_page:state.page,p_per_page:15,p_date:state.date||null});
     }
+    if(!f||!Array.isArray(f.posts))throw new Error('invalid_feed_response');
+    const incoming=f.posts.filter(p=>p&&p.id&&p.kind);
     state.hasMore=!!f.hasMore;
 
     if(reset){
@@ -84,7 +92,8 @@ async function load(reset,opts){
     }
   }catch(e){
     console.error('[social feed]',e);
-    if(!reset)state.page=Math.max(0,state.page-1);
+    if(!reset){state.page=Math.max(0,state.page-1);state.hasMore=false;}
+    if(reset&&!state.posts.length){const empty=root()?.querySelector('.ys-empty');if(empty)empty.innerHTML='나눔을 불러오지 못했어요. <button type="button" class="ys-act" onclick="refreshSocialFeed()">다시 시도</button>'}
     if(typeof showToast==='function')showToast('나눔 피드를 불러오지 못했어요','error');
   }finally{
     state.loading=false;
