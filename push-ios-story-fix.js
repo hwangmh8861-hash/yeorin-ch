@@ -24,7 +24,7 @@ console.log('[Yeorin] iPhone/story push fix ready');
     if(document.getElementById('yeorin-story-runtime-hotfix'))return;
     const h=document.createElement('script');
     h.id='yeorin-story-runtime-hotfix';
-    h.src='/story-runtime-hotfix.js?v=20260913-1';
+    h.src='/story-runtime-hotfix.js?v=20261204-1';
     h.defer=true;
     document.head.appendChild(h);
   }
