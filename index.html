@@ -2514,10 +2514,8 @@ function renderChDetail(cid){
     +'</div>'
     +'<div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:8px">참여자 현황</div>'+(done?'<div class="ch-section-desc">챌린지 종료 시점의 최종 인증 기록이에요.</div>':'')+mp+'</div>'
     +(isMem?'<div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:6px">인증 기록</div><div class="cert-log">'+dots+'</div><div style="font-size:10.5px;color:var(--ink3);margin-top:8px;font-weight:600">인증한 날은 노란색, 놓친 날은 분홍색으로 표시돼요</div></div>':'')
-    +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">'
-    +(isCr&&!done?'<button class="btn-sm" onclick="completeCh(\''+cid+'\')" style="background:var(--brand2);color:#fff">'+ico('check',14,'#fff')+' 완료</button>':'')
-    +(isCr?'<button class="btn-sm" onclick="deleteCh(\''+cid+'\')" style="background:#F7E4E2;color:#8E3229">'+ico('trash',14)+' 삭제</button>':'')
-    +'</div>';
+    // 만든 사람용 종료·삭제는 '오늘 읽었어요'와 헷갈리지 않게 맨 아래 '관리' 안에만 둔다
+    +(isCr?'<div class="ch-admin"><button type="button" class="ch-admin-btn" onclick="openChAdmin(\''+cid+'\')">챌린지 관리</button></div>':'');
 }
 
 async function certToday(cid){
@@ -2607,8 +2605,19 @@ async function deleteCh(id){
   }
 }
 
+function openChAdmin(id){
+  const ch=AD.challenges.find(function(c){return c.id===id;});
+  if(!ch)return;
+  const done=challengeStatus(ch)==='completed';
+  showPopup('<button class="popup-close" onclick="closePopup()">'+ico('close',14)+'</button>'
+    +'<h3>챌린지 관리</h3>'
+    +'<div class="ch-admin-note">만든 사람만 보이는 메뉴예요. 오늘 읽은 걸 인증하려면 챌린지 화면의 <b>오늘 읽었어요</b> 버튼을 눌러 주세요.</div>'
+    +(done?'':'<button class="ch-admin-row" onclick="closePopup();completeCh(\''+id+'\')"><b>챌린지 일찍 끝내기</b><span>'+escapeHtml(ch.endDate||'')+' 종료 전에 마감해요. 모든 참여자가 더 이상 인증할 수 없어요.</span></button>')
+    +'<button class="ch-admin-row is-danger" onclick="closePopup();deleteCh(\''+id+'\')"><b>챌린지 삭제</b><span>참여자와 인증 기록까지 모두 지워져요.</span></button>');
+}
+
 async function completeCh(id){
-  if(!confirm('챌린지를 완료 처리하시겠습니까?'))return;
+  if(!confirm('챌린지를 일찍 끝낼까요?\n\n모든 참여자가 더 이상 인증할 수 없어요.\n(오늘 읽은 걸 인증하는 기능이 아니에요)'))return;
   const ch=AD.challenges.find(function(c){return c.id===id;});
   if(ch)ch.status='completed';
   renderBible();
