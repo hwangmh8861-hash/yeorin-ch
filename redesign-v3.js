@@ -334,6 +334,8 @@ function install(){
     if(sub&&t==='mypage')sub.textContent='나';
     const inner=document.querySelector('#hero .hero-inner');
     if(t==='notice'&&inner&&!inner.querySelector('.hero-title'))inner.insertAdjacentHTML('beforeend','<div class="hero-title">교회</div>');
+    const ti=inner&&inner.querySelector('.hero-title');
+    if(ti&&['bible','calendar','notice','addressbook','mypage'].indexOf(t)>=0)ti.classList.add('v4-page-title');
   });
   wrap('renderCalendar',function(){addSeg('page-calendar','calendar')});
   ensureNoticePage();
